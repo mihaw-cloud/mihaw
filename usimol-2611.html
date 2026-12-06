@@ -381,4 +381,50 @@ new Chart(document.getElementById('ch-phase'),{type:'bar',data:{labels:L,dataset
  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:12,padding:8}},
   tooltip:{callbacks:{label:c=>c.dataset.label+': CTR '+c.parsed.y+'%'}}},
   scales:{y:{beginAtZero:true,ticks:{callback:v=>v+'%'}},x:{ticks:{maxRotation:30,minRotation:30,font:{size:10}}}}}});})();
-</script></body></html>
+</script><!--snav--><style>
+#snav{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:22px;background:#efeef3;border-radius:16px;padding:9px 14px 9px 9px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-family:inherit}
+#snav button{width:52px;height:46px;border-radius:12px;border:1px solid #c5cde8;background:#f5f8ff;color:#141a4a;font-size:22px;cursor:pointer;line-height:1}
+#snav .cnt{font-weight:700;color:#7a8296;font-size:17px;min-width:62px}
+#snav .bar{width:206px;height:6px;border-radius:3px;background:#d9dbe4;overflow:hidden}#snav .bar i{display:block;height:100%;background:#4fd6cf;border-radius:3px;transition:width .3s}
+#sdim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+#sdraw{position:fixed;left:0;top:0;bottom:0;z-index:61;width:min(480px,88vw);background:#fff;transform:translateX(-102%);transition:transform .28s;display:flex;flex-direction:column;padding:56px 36px 40px 36px;box-sizing:border-box}
+body.sopen #sdim{opacity:1;pointer-events:auto}body.sopen #sdraw{transform:none}
+#sdraw .lg{font-size:40px;font-weight:800;letter-spacing:-.04em;color:#141a4a;padding-left:20px}#sdraw .lg b{color:#4fd6cf}
+#sdraw .x{position:absolute;right:36px;top:58px;width:54px;height:54px;border-radius:12px;border:1px solid #dde0e8;background:#fff;font-size:24px;color:#141a4a;cursor:pointer}
+#sdraw .ey{margin:40px 0 18px 20px;font-size:14px;font-weight:700;letter-spacing:.22em;color:#9aa3b8}
+#sdraw ol{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#sdraw li{display:flex;gap:30px;align-items:center;padding:16px 20px;border-radius:10px;cursor:pointer;color:#4a5068;font-size:17px;font-weight:600;border-left:4px solid transparent}
+#sdraw li span{width:22px;color:#8f97ad;font-size:14px;font-weight:700}
+#sdraw li:hover{background:#f6f8fc}#sdraw li.on{background:#f1f6ff;border-left-color:#4fd6cf;color:#141a4a}#sdraw li.on span{color:#4fd6cf}
+#sdraw .ft{font-size:14px;color:#a3aabb;line-height:1.7;padding-left:20px}
+@media(max-width:520px){#snav{left:12px;bottom:12px;gap:12px}#snav .bar{width:110px}}
+@media print{#snav,#sdim,#sdraw{display:none!important}}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>setTimeout(function(){
+const deck=document.getElementById('deck');  // 있으면 슬라이드, 없으면 스크롤형
+const pages=deck?[...deck.children]:[document.querySelector('header.hero'),...document.querySelectorAll('section')].filter(x=>x&&(x.matches('header')||x.querySelector('.eyebrow'))),N=pages.length,toc=[];
+// 목차 이름 = 섹션 eyebrow(「02 · 9월 대비」)의 주제만. 장 제목(긴 문장)은 쓰지 않는다
+const REN={'한눈에':'한눈에 보기','NEXT':'다음 메가와리 제안','일차별':'일차별 성과','세트별':'세트별 성과','인플루언서 계정별':'인플루언서 계정별 성과','소재 유형별':'소재 유형별 성과','9월 대비':'26년 9월 메가와리 비교','9월 vs 11월 일자별':'9월 vs 11월 일자별 비교'};
+pages.forEach((p,i)=>{const e=p.querySelector('.eyebrow');let t=i===0?'표지':(e?e.textContent.replace(/^\s*\d+\s*·\s*/,'').trim():'');t=REN[t]||t;
+  if(t&&(!toc.length||toc[toc.length-1].t!==t))toc.push({t,i});});
+const nav=document.createElement('div');nav.id='snav';nav.innerHTML='<button aria-label="목차">☰</button><div class="cnt"></div><div class="bar"><i></i></div>';
+const dim=document.createElement('div');dim.id='sdim';
+const dr=document.createElement('aside');dr.id='sdraw';
+dr.innerHTML='<div class="lg">valen<b>.</b></div><button class="x" aria-label="닫기">✕</button><div class="ey">QOO10 MEGAWARI · CONTENTS</div><ol>'+
+  toc.map((e,k)=>'<li data-i="'+e.i+'"><span>'+String(k).padStart(2,'0')+'</span>'+e.t+'</li>').join('')+
+  '</ol><div class="ft">VALEN GLOBAL CENTER<br>© valenlife Corporation</div>';
+document.body.append(nav,dim,dr);
+const cur=()=>{if(deck)return Math.round(deck.scrollLeft/innerWidth);let c=0;pages.forEach((p,i)=>{if(p.getBoundingClientRect().top<=innerHeight*.35)c=i;});return c;};
+function upd(){const i=Math.max(0,Math.min(N-1,cur()));let a=0;toc.forEach((e,k)=>{if(e.i<=i)a=k;});
+  const el=document.scrollingElement,f=deck?(i+1)/N:Math.min(1,el.scrollTop/Math.max(1,el.scrollHeight-innerHeight));
+  nav.querySelector('.cnt').textContent=deck?(i+1)+' / '+N:(a+1)+' / '+toc.length;nav.querySelector('i').style.width=(f*100)+'%';
+  dr.querySelectorAll('li').forEach((l,k)=>l.classList.toggle('on',k===a));}
+const go=i=>deck?deck.scrollTo({left:i*innerWidth,behavior:'smooth'}):pages[i].scrollIntoView({behavior:'smooth'});
+const open=v=>document.body.classList.toggle('sopen',v);
+nav.querySelector('button').onclick=()=>open(true);dim.onclick=dr.querySelector('.x').onclick=()=>open(false);
+dr.querySelectorAll('li').forEach(l=>l.onclick=()=>{go(+l.dataset.i);open(false);});
+addEventListener('keydown',e=>{if(e.key==='Escape')open(false);});
+(deck||window).addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+},0));
+</script><!--/snav--></body></html>

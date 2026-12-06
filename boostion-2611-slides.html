@@ -397,7 +397,7 @@ new Chart(document.getElementById('ch-qoo'),{data:{labels:D.q_l,datasets:[
  {type:'line',label:'주문전환율 11월(%)',data:D.q_cvr_n,borderColor:GD,backgroundColor:GD,yAxisID:'y2',tension:.3,pointRadius:3,borderWidth:3,order:0}]},
  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{boxWidth:12,padding:8}}},
   scales:{y:{beginAtZero:true,title:{display:true,text:'주문'}},y2:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false},ticks:{callback:v=>v+'%'},title:{display:true,text:'주문전환율(%)'}}}}});
-</script><style>
+</script><!--snav--><style>
 #snav{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:22px;background:#efeef3;border-radius:16px;padding:9px 14px 9px 9px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-family:inherit}
 #snav button{width:52px;height:46px;border-radius:12px;border:1px solid #c5cde8;background:#f5f8ff;color:#141a4a;font-size:22px;cursor:pointer;line-height:1}
 #snav .cnt{font-weight:700;color:#7a8296;font-size:17px;min-width:62px}
@@ -413,12 +413,13 @@ body.sopen #sdim{opacity:1;pointer-events:auto}body.sopen #sdraw{transform:none}
 #sdraw li span{width:22px;color:#8f97ad;font-size:14px;font-weight:700}
 #sdraw li:hover{background:#f6f8fc}#sdraw li.on{background:#f1f6ff;border-left-color:#4fd6cf;color:#141a4a}#sdraw li.on span{color:#4fd6cf}
 #sdraw .ft{font-size:14px;color:#a3aabb;line-height:1.7;padding-left:20px}
+@media(max-width:520px){#snav{left:12px;bottom:12px;gap:12px}#snav .bar{width:110px}}
 @media print{#snav,#sdim,#sdraw{display:none!important}}
 </style>
 <script>
 addEventListener('DOMContentLoaded',()=>setTimeout(function(){
-const deck=document.getElementById('deck');if(!deck)return;
-const pages=[...deck.children],N=pages.length,toc=[];
+const deck=document.getElementById('deck');  // 있으면 슬라이드, 없으면 스크롤형
+const pages=deck?[...deck.children]:[document.querySelector('header.hero'),...document.querySelectorAll('section')].filter(x=>x&&(x.matches('header')||x.querySelector('.eyebrow'))),N=pages.length,toc=[];
 // 목차 이름 = 섹션 eyebrow(「02 · 9월 대비」)의 주제만. 장 제목(긴 문장)은 쓰지 않는다
 const REN={'한눈에':'한눈에 보기','NEXT':'다음 메가와리 제안','일차별':'일차별 성과','세트별':'세트별 성과','인플루언서 계정별':'인플루언서 계정별 성과','소재 유형별':'소재 유형별 성과','9월 대비':'26년 9월 메가와리 비교','9월 vs 11월 일자별':'9월 vs 11월 일자별 비교'};
 pages.forEach((p,i)=>{const e=p.querySelector('.eyebrow');let t=i===0?'표지':(e?e.textContent.replace(/^\s*\d+\s*·\s*/,'').trim():'');t=REN[t]||t;
@@ -430,13 +431,16 @@ dr.innerHTML='<div class="lg">valen<b>.</b></div><button class="x" aria-label="�
   toc.map((e,k)=>'<li data-i="'+e.i+'"><span>'+String(k).padStart(2,'0')+'</span>'+e.t+'</li>').join('')+
   '</ol><div class="ft">VALEN GLOBAL CENTER<br>© valenlife Corporation</div>';
 document.body.append(nav,dim,dr);
-const cur=()=>Math.round(deck.scrollLeft/innerWidth);
-function upd(){const i=Math.max(0,Math.min(N-1,cur()));nav.querySelector('.cnt').textContent=(i+1)+' / '+N;nav.querySelector('i').style.width=((i+1)/N*100)+'%';
-  let a=0;toc.forEach((e,k)=>{if(e.i<=i)a=k;});dr.querySelectorAll('li').forEach((l,k)=>l.classList.toggle('on',k===a));}
+const cur=()=>{if(deck)return Math.round(deck.scrollLeft/innerWidth);let c=0;pages.forEach((p,i)=>{if(p.getBoundingClientRect().top<=innerHeight*.35)c=i;});return c;};
+function upd(){const i=Math.max(0,Math.min(N-1,cur()));let a=0;toc.forEach((e,k)=>{if(e.i<=i)a=k;});
+  const el=document.scrollingElement,f=deck?(i+1)/N:Math.min(1,el.scrollTop/Math.max(1,el.scrollHeight-innerHeight));
+  nav.querySelector('.cnt').textContent=deck?(i+1)+' / '+N:(a+1)+' / '+toc.length;nav.querySelector('i').style.width=(f*100)+'%';
+  dr.querySelectorAll('li').forEach((l,k)=>l.classList.toggle('on',k===a));}
+const go=i=>deck?deck.scrollTo({left:i*innerWidth,behavior:'smooth'}):pages[i].scrollIntoView({behavior:'smooth'});
 const open=v=>document.body.classList.toggle('sopen',v);
 nav.querySelector('button').onclick=()=>open(true);dim.onclick=dr.querySelector('.x').onclick=()=>open(false);
-dr.querySelectorAll('li').forEach(l=>l.onclick=()=>{deck.scrollTo({left:+l.dataset.i*innerWidth,behavior:'smooth'});open(false);});
+dr.querySelectorAll('li').forEach(l=>l.onclick=()=>{go(+l.dataset.i);open(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape')open(false);});
-deck.addEventListener('scroll',upd);addEventListener('resize',upd);upd();
+(deck||window).addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
 },0));
-</script></body></html>
+</script><!--/snav--></body></html>
