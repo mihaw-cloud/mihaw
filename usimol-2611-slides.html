@@ -488,7 +488,9 @@ body.sopen #sdim{opacity:1;pointer-events:auto}body.sopen #sdraw{transform:none}
 addEventListener('DOMContentLoaded',()=>setTimeout(function(){
 const deck=document.getElementById('deck');if(!deck)return;
 const pages=[...deck.children],N=pages.length,toc=[];
-pages.forEach((p,i)=>{const h=p.querySelector('h2.sec'),t=i===0?'표지':(h?h.textContent.trim():'');
+// 목차 이름 = 섹션 eyebrow(「02 · 9월 대비」)의 주제만. 장 제목(긴 문장)은 쓰지 않는다
+const REN={'한눈에':'한눈에 보기','NEXT':'다음 메가와리 제안','일차별':'일차별 성과','세트별':'세트별 성과','인플루언서 계정별':'인플루언서 계정별 성과','소재 유형별':'소재 유형별 성과','9월 대비':'26년 9월 메가와리 비교','9월 vs 11월 일자별':'9월 vs 11월 일자별 비교'};
+pages.forEach((p,i)=>{const e=p.querySelector('.eyebrow');let t=i===0?'표지':(e?e.textContent.replace(/^\s*\d+\s*·\s*/,'').trim():'');t=REN[t]||t;
   if(t&&(!toc.length||toc[toc.length-1].t!==t))toc.push({t,i});});
 const nav=document.createElement('div');nav.id='snav';nav.innerHTML='<button aria-label="목차">☰</button><div class="cnt"></div><div class="bar"><i></i></div>';
 const dim=document.createElement('div');dim.id='sdim';
