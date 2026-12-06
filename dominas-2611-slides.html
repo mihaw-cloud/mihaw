@@ -379,7 +379,7 @@ body.sopen #sdim{opacity:1;pointer-events:auto}body.sopen #sdraw{transform:none}
 #sdraw li span{width:22px;color:#8f97ad;font-size:14px;font-weight:700}
 #sdraw li:hover{background:#f6f8fc}#sdraw li.on{background:#f1f6ff;border-left-color:#4fd6cf;color:#141a4a}#sdraw li.on span{color:#4fd6cf}
 #sdraw .ft{font-size:14px;color:#a3aabb;line-height:1.7;padding-left:20px}
-@media(max-width:520px){#snav{left:12px;bottom:12px;gap:12px}#snav .bar{width:110px}}
+@media(max-width:520px){#snav{left:12px;bottom:12px;gap:12px}#snav .bar{width:110px}#sdraw{padding:28px 18px 22px}#sdraw .lg{font-size:30px;padding-left:12px}#sdraw .x{right:18px;top:26px;width:44px;height:44px;font-size:20px}#sdraw .ey{margin:26px 0 10px 12px;font-size:11px;letter-spacing:.14em}#sdraw li{gap:16px;padding:12px;font-size:15px}#sdraw .ft{font-size:12px;padding-left:12px;margin-top:12px}}
 @media print{#snav,#sdim,#sdraw{display:none!important}}
 </style>
 <script>
@@ -397,7 +397,7 @@ dr.innerHTML='<div class="lg">valen<b>.</b></div><button class="x" aria-label="ë
   toc.map((e,k)=>'<li data-i="'+e.i+'"><span>'+String(k).padStart(2,'0')+'</span>'+e.t+'</li>').join('')+
   '</ol><div class="ft">VALEN GLOBAL CENTER<br>Â© valenlife Corporation</div>';
 document.body.append(nav,dim,dr);
-const cur=()=>{if(deck)return Math.round(deck.scrollLeft/innerWidth);let c=0;pages.forEach((p,i)=>{if(p.getBoundingClientRect().top<=innerHeight*.35)c=i;});return c;};
+const cur=()=>{if(deck)return Math.round(deck.scrollLeft/innerWidth);const el=document.scrollingElement;if(el.scrollTop+innerHeight>=el.scrollHeight-4)return N-1;let c=0;pages.forEach((p,i)=>{if(p.getBoundingClientRect().top<=innerHeight*.35)c=i;});return c;};
 function upd(){const i=Math.max(0,Math.min(N-1,cur()));let a=0;toc.forEach((e,k)=>{if(e.i<=i)a=k;});
   const el=document.scrollingElement,f=deck?(i+1)/N:Math.min(1,el.scrollTop/Math.max(1,el.scrollHeight-innerHeight));
   nav.querySelector('.cnt').textContent=deck?(i+1)+' / '+N:(a+1)+' / '+toc.length;nav.querySelector('i').style.width=(f*100)+'%';
